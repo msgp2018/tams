@@ -247,23 +247,49 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    private var keepAliveJob: Job? = null
+
     fun connectActiveAccount() {
         val acc = activeAccount.value ?: run {
             showMessage("ابتدا یک حساب SIP اضافه کنید.")
             return
         }
+        keepAliveJob?.cancel()
         viewModelScope.launch {
             val pwd = repository.decryptPassword(acc)
             val result = sipEngine.register(acc, pwd)
             if (result is SipRegistrationState.Registered) {
                 showMessage("ثبت موفق در ${result.server} (${result.latencyMs}ms)")
+                startKeepAliveLoop(acc, pwd)
             } else if (result is SipRegistrationState.Error) {
                 showMessage(result.message)
             }
         }
     }
 
+    private fun startKeepAliveLoop(acc: SipAccountEntity, pwd: String) {
+        keepAliveJob?.cancel()
+        keepAliveJob = viewModelScope.launch {
+            var tick = 0
+            while (isActive) {
+                delay(25_000L)
+                tick += 1
+                if (tick % 4 == 0) {
+                    if (_activeCall.value == null) {
+                        sipEngine.register(acc, pwd, isRefresh = true)
+                    }
+                } else {
+                    if (_activeCall.value == null) {
+                        sipEngine.sendKeepAlive()
+                    }
+                }
+            }
+        }
+    }
+
     fun disconnectAccount() {
+        keepAliveJob?.cancel()
+        keepAliveJob = null
         sipEngine.disconnect()
     }
 
@@ -537,6 +563,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     override fun onCleared() {
         super.onCleared()
+        keepAliveJob?.cancel()
         stopDurationTimer()
         rtpEngine.stopAll()
         rtpEngine.closeSocket()

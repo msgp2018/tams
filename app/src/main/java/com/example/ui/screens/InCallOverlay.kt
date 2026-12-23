@@ -12,17 +12,19 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -123,7 +125,7 @@ fun InCallOverlay(
         }
     }
 
-    Box(
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
             .background(
@@ -131,13 +133,21 @@ fun InCallOverlay(
                     colors = listOf(Color(0xFF0A1412), ObsidianBg, Color(0xFF0D1117))
                 )
             )
-            .statusBarsPadding()
-            .navigationBarsPadding()
+            .safeDrawingPadding()
     ) {
+        val compact = maxHeight < 700.dp
+        val emblemSize = if (compact) 68.dp else 90.dp
+        val pulseOuterSize = if (compact) 94.dp else 120.dp
+        val emblemIconSize = if (compact) 30.dp else 38.dp
+        val hangupSize = if (compact) 62.dp else 70.dp
+        val vertPad = if (compact) 12.dp else 18.dp
+        val needsScroll = compact && (showDtmf || showLogs)
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 24.dp, vertical = 20.dp),
+                .then(if (needsScroll) Modifier.verticalScroll(rememberScrollState()) else Modifier)
+                .padding(horizontal = 24.dp, vertical = vertPad),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             // Top Private Shield Badge
@@ -170,14 +180,14 @@ fun InCallOverlay(
                 }
             }
 
-            Spacer(modifier = Modifier.height(34.dp))
+            Spacer(modifier = Modifier.height(if (compact) 14.dp else 28.dp))
 
             // Pulsing emblem
             Box(contentAlignment = Alignment.Center) {
                 if (callState.phase !is CallPhase.Ended) {
                     Box(
                         modifier = Modifier
-                            .size(124.dp)
+                            .size(pulseOuterSize)
                             .scale(pulseScale)
                             .clip(CircleShape)
                             .background(accentColor.copy(alpha = 0.12f))
@@ -185,7 +195,7 @@ fun InCallOverlay(
                 }
                 Box(
                     modifier = Modifier
-                        .size(92.dp)
+                        .size(emblemSize)
                         .clip(CircleShape)
                         .background(accentColor.copy(alpha = 0.22f))
                         .border(1.5.dp, accentColor.copy(alpha = 0.65f), CircleShape),
@@ -195,12 +205,12 @@ fun InCallOverlay(
                         imageVector = if (callState.isEchoTest) Icons.Rounded.GraphicEq else Icons.Rounded.Lock,
                         contentDescription = null,
                         tint = accentColor,
-                        modifier = Modifier.size(40.dp)
+                        modifier = Modifier.size(emblemIconSize)
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(22.dp))
+            Spacer(modifier = Modifier.height(if (compact) 12.dp else 20.dp))
 
             if (callState.contactName.isNotBlank()) {
                 Text(
@@ -255,17 +265,17 @@ fun InCallOverlay(
                 )
             }
 
-            Spacer(modifier = Modifier.height(22.dp))
+            Spacer(modifier = Modifier.height(if (compact) 10.dp else 18.dp))
 
             // Real RMS audio waveform visualizer
             LiveAudioLevelBars(
                 level = if (callState.isMuted) 0f else audioLevel,
                 barCount = 22,
-                maxHeight = 42.dp,
+                maxHeight = if (compact) 30.dp else 40.dp,
                 activeColor = accentColor
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(if (compact) 10.dp else 14.dp))
 
             // Collapsible SIP signaling console
             Surface(
@@ -358,7 +368,11 @@ fun InCallOverlay(
                 }
             }
 
-            Spacer(modifier = Modifier.weight(1f))
+            if (needsScroll) {
+                Spacer(modifier = Modifier.height(14.dp))
+            } else {
+                Spacer(modifier = Modifier.weight(1f))
+            }
 
             // Controls row
             Row(
@@ -389,12 +403,12 @@ fun InCallOverlay(
                 )
             }
 
-            Spacer(modifier = Modifier.height(26.dp))
+            Spacer(modifier = Modifier.height(if (compact) 14.dp else 22.dp))
 
             // Hang-up button
             Surface(
                 modifier = Modifier
-                    .size(72.dp)
+                    .size(hangupSize)
                     .clip(CircleShape)
                     .clickable(onClick = onHangup)
                     .testTag("incall_hangup_button"),
@@ -407,7 +421,7 @@ fun InCallOverlay(
                         imageVector = Icons.Rounded.CallEnd,
                         contentDescription = "قطع تماس",
                         tint = Color.White,
-                        modifier = Modifier.size(32.dp)
+                        modifier = Modifier.size(if (compact) 28.dp else 32.dp)
                     )
                 }
             }
