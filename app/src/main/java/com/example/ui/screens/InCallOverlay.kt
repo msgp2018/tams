@@ -31,6 +31,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CallEnd
+import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Dialpad
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
@@ -45,6 +46,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -56,8 +58,10 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
@@ -87,6 +91,14 @@ fun InCallOverlay(
 
     var showDtmf by remember { mutableStateOf(false) }
     var showLogs by remember { mutableStateOf(false) }
+    var logCopied by remember { mutableStateOf(false) }
+    val clipboard = LocalClipboardManager.current
+
+    LaunchedEffect(callState.phase) {
+        if (callState.phase is CallPhase.Ended && callState.phase.isError) {
+            showLogs = true
+        }
+    }
 
     val pulse = rememberInfiniteTransition(label = "call_pulse")
     val pulseScale by pulse.animateFloat(
@@ -297,12 +309,43 @@ fun InCallOverlay(
                             style = MaterialTheme.typography.labelMedium,
                             color = Color(0xFFCBD5E1)
                         )
-                        Icon(
-                            imageVector = if (showLogs) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-                            contentDescription = null,
-                            tint = Color(0xFFCBD5E1),
-                            modifier = Modifier.size(18.dp)
-                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            if (signalLogs.isNotEmpty()) {
+                                Row(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .background(Color.White.copy(alpha = 0.08f))
+                                        .clickable {
+                                            clipboard.setText(AnnotatedString(signalLogs.joinToString("\n")))
+                                            logCopied = true
+                                        }
+                                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.ContentCopy,
+                                        contentDescription = "کپی گزارش SIP",
+                                        tint = if (logCopied) SignalEmerald else Color(0xFFCBD5E1),
+                                        modifier = Modifier.size(13.dp)
+                                    )
+                                    Text(
+                                        text = if (logCopied) "کپی شد" else "کپی",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = if (logCopied) SignalEmerald else Color(0xFFCBD5E1)
+                                    )
+                                }
+                            }
+                            Icon(
+                                imageVector = if (showLogs) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                                contentDescription = null,
+                                tint = Color(0xFFCBD5E1),
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
                     }
                     AnimatedVisibility(visible = showLogs) {
                         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {

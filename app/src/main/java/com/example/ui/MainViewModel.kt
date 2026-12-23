@@ -359,6 +359,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             phase = CallPhase.Dialing("در حال آماده‌سازی INVITE...")
         )
 
+        var activeRtpEndpoint: Pair<String, Int>? = null
         val password = repository.decryptPassword(acc)
         callJob?.cancel()
         callJob = viewModelScope.launch {
@@ -377,6 +378,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         phase = CallPhase.Ringing("در حال زنگ خوردن...")
                     )
                 },
+                onEarlyMedia = { rtpHost, rtpPort, pt ->
+                    val endpoint = rtpHost to rtpPort
+                    if (rtpPort > 0 && activeRtpEndpoint != endpoint) {
+                        activeRtpEndpoint = endpoint
+                        rtpEngine.startRtpStream(
+                            scope = viewModelScope,
+                            remoteHost = rtpHost,
+                            remotePort = rtpPort,
+                            payloadType = pt
+                        )
+                    }
+                },
                 onAnswered = { session ->
                     val codec = if (session.negotiatedPayloadType == 8) "PCMA 8kHz" else "PCMU 8kHz"
                     _activeCall.value = _activeCall.value?.copy(
@@ -386,7 +399,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         )
                     )
                     startDurationTimer()
-                    if (session.remoteRtpPort > 0) {
+                    val endpoint = session.remoteRtpHost to session.remoteRtpPort
+                    if (session.remoteRtpPort > 0 && activeRtpEndpoint != endpoint) {
+                        activeRtpEndpoint = endpoint
                         rtpEngine.startRtpStream(
                             scope = viewModelScope,
                             remoteHost = session.remoteRtpHost,
