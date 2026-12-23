@@ -1,0 +1,6 @@
+{
+  "name": "ندا پرایوت",
+  "description": "شماره‌گیر اینترنتی SIP بدون نیاز به سیم‌کارت با پشتیبانی از ارسال هدر شماره خصوصی (CLIR)، تست سرور، تاریخچه تماس محلی و راهنمای سرویس‌های رایگان و ارزان برای ایران.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

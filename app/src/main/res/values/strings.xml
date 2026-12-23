@@ -1,0 +1,76 @@
+<resources>
+    <string name="app_name">ندا پرایوت</string>
+    <string name="app_subtitle">شماره‌گیر اینترنتی SIP بدون سیم‌کارت</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_dialer">شماره‌گیر</string>
+    <string name="nav_history">تاریخچه</string>
+    <string name="nav_accounts">حساب SIP</string>
+    <string name="nav_guide">راهنما</string>
+
+    <!-- Dialer -->
+    <string name="dialer_private_active">شماره خصوصی فعال (CLIR)</string>
+    <string name="dialer_private_inactive">شناسه عادی (نمایش شماره)</string>
+    <string name="dialer_private_header_hint">ارسال هدر Privacy: id و Anonymous</string>
+    <string name="dialer_enter_number">شماره را وارد کنید</string>
+    <string name="dialer_call_cd">برقراری تماس اینترنتی</string>
+    <string name="dialer_backspace_cd">حذف آخرین رقم</string>
+    <string name="dialer_paste_cd">چسباندن شماره</string>
+    <string name="dialer_echo_test">تست میکروفون و صدا</string>
+
+    <!-- Status -->
+    <string name="status_offline">آفلاین (بدون حساب فعال)</string>
+    <string name="status_connecting">در حال ثبت در سرور...</string>
+    <string name="status_registered">متصل و آماده تماس</string>
+    <string name="status_error">خطا در اتصال</string>
+    <string name="status_testing">در حال تست پینگ...</string>
+
+    <!-- No account dialog -->
+    <string name="no_account_title">حساب SIP تنظیم نشده است</string>
+    <string name="no_account_body">برای برقراری تماس واقعی بدون سیم‌کارت با اینترنت، باید یک حساب SIP (رایگان برای تماس اینترنتی یا اشتراک ارزان برای موبایل و ثابت ایران) را اضافه کنید.</string>
+    <string name="no_account_setup_btn">افزودن حساب SIP</string>
+    <string name="no_account_guide_btn">مشاهده راهنمای رایگان</string>
+    <string name="no_account_echo_btn">تست محلی میکروفون (Loopback)</string>
+
+    <!-- Permissions -->
+    <string name="mic_permission_required">برای تماس صوتی، دسترسی به میکروفون لازم است.</string>
+    <string name="mic_permission_grant">اجازه دسترسی</string>
+
+    <!-- History & Contacts -->
+    <string name="tab_recents">تماس‌های اخیر</string>
+    <string name="tab_contacts">مخاطبین سریع</string>
+    <string name="empty_history_title">هنوز تماسی ثبت نشده</string>
+    <string name="empty_history_subtitle">تماس‌های اینترنتی شما فقط روی همین گوشی ذخیره می‌شوند و هیچ دسترسی به تاریخچه سیستم گرفته نمی‌شود.</string>
+    <string name="empty_contacts_title">لیست مخاطبین سریع خالی است</string>
+    <string name="empty_contacts_subtitle">شماره‌های پرکاربرد را اینجا اضافه کنید تا با یک لمس تماس بگیرید.</string>
+    <string name="add_contact">افزودن مخاطب</string>
+    <string name="clear_history">پاک کردن تاریخچه</string>
+
+    <!-- Accounts -->
+    <string name="accounts_title">حساب‌های SIP و شبکه</string>
+    <string name="accounts_presets_title">تنظیم سریع سرویس‌های معروف</string>
+    <string name="accounts_diagnostics_title">تست اتصال و میکروفون</string>
+    <string name="add_account">افزودن حساب جدید</string>
+    <string name="test_ping_btn">تست سرور (SIP OPTIONS)</string>
+    <string name="connect_btn">ثبت و اتصال (REGISTER)</string>
+    <string name="disconnect_btn">قطع اتصال</string>
+    <string name="empty_accounts_title">هنوز حساب SIP اضافه نکرده‌اید</string>
+    <string name="empty_accounts_subtitle">یکی از الگوهای آماده بالا مثل Linphone رایگان یا Zadarma را انتخاب کنید تا تنظیمات خودکار پر شود.</string>
+
+    <!-- In-call -->
+    <string name="call_private_badge">Private Number • CLIR</string>
+    <string name="call_normal_badge">شناسه عادی</string>
+    <string name="call_mute">بی‌صدا</string>
+    <string name="call_speaker">بلندگو</string>
+    <string name="call_keypad">صفحه‌کلید</string>
+    <string name="call_end">قطع تماس</string>
+    <string name="call_logs_title">گزارش لحظه‌ای سیگنال SIP</string>
+
+    <!-- Guide -->
+    <string name="guide_title">راهنمای تماس خصوصی بدون سیم‌کارت</string>
+    <string name="guide_open_site">باز کردن سایت</string>
+    <string name="guide_use_preset">استفاده از تنظیمات در برنامه</string>
+
+    <!-- Settings -->
+    <string name="theme_toggle_cd">تغییر پوسته روشن یا تیره</string>
+</resources>
